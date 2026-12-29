@@ -160,7 +160,7 @@ class _ReconPDF(FPDF):
         _cell(self, 38, 5, label + ":")
         self.set_font("Helvetica", "", 8)
         self.set_text_color(40, 40, 40)
-        _cell(self, 0, 5, value[:90], new_x="LMARGIN", new_y="NEXT")
+        _cell(self, 0, 5, str(value)[:90], new_x="LMARGIN", new_y="NEXT")
 
     def generate(self):
         self.alias_nb_pages()
