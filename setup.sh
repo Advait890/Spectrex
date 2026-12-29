@@ -2,7 +2,7 @@
 set -e
 
 echo "============================================"
-echo "  ReconX — VAPT Reconnaissance Platform"
+echo "  Spectrex — VAPT Reconnaissance Platform"
 echo "  Developed by Advait Khatu"
 echo "============================================"
 echo ""
@@ -29,7 +29,7 @@ echo "[+] Activating virtual environment..."
 source .venv/bin/activate
 
 # Install
-echo "[+] Installing ReconX and dependencies..."
+echo "[+] Installing Spectrex and dependencies..."
 pip install -e . --quiet
 
 # Check for subfinder
@@ -50,9 +50,9 @@ echo "  Activate the environment:"
 echo "    source .venv/bin/activate"
 echo ""
 echo "  Run a scan:"
-echo "    reconx scan example.com --report json --report html --report pdf"
+echo "    spectrex scan example.com --report json --report html --report pdf"
 echo ""
 echo "  Launch the web app:"
-echo "    reconx webapp --port 5000"
+echo "    spectrex webapp --port 5000"
 echo "    Open http://localhost:5000 (login: admin / admin)"
 echo ""

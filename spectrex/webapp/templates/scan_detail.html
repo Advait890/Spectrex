@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+{% block title %}Spectrex — {{ scan.target }}{% endblock %}
+{% block page_title %}{{ scan.target }}{% endblock %}
+{% block topbar_actions %}
+{% if scan.status == 'completed' %}
+<a href="{{ url_for('views.scan_download', scan_id=scan.id, fmt='json') }}" class="btn btn-sm"><i data-lucide="braces"></i> JSON</a>
+<a href="{{ url_for('views.scan_download', scan_id=scan.id, fmt='html') }}" class="btn btn-sm"><i data-lucide="file-code"></i> HTML</a>
+<a href="{{ url_for('views.scan_download', scan_id=scan.id, fmt='pdf') }}" class="btn btn-sm"><i data-lucide="file-text"></i> PDF</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="scan-info-bar">
+    <span class="status-badge status-{{ scan.status }}" id="scan-status">{{ scan.status }}</span>
+    <span class="info-item"><i data-lucide="puzzle"></i> {{ scan.modules }}</span>
+    <span class="info-item"><i data-lucide="clock"></i> {{ scan.started_at[:19] if scan.started_at else '-' }}</span>
+    {% if scan.completed_at %}
+    <span class="info-item"><i data-lucide="check"></i> {{ scan.completed_at[:19] }}</span>
+    {% endif %}
+    {% if scan.username %}
+    <span class="info-item"><i data-lucide="user"></i> {{ scan.username }}</span>
+    {% endif %}
+</div>
+
+{% if scan.status == 'running' %}
+<div class="progress-container" id="progress-box">
+    <div class="spinner"></div>
+    <p>Scan in progress... This page will update automatically.</p>
+</div>
+{% endif %}
+
+{% if scan.status == 'failed' %}
+<div class="alert alert-error">
+    <i data-lucide="alert-circle"></i>
+    Scan failed{% if scan.error_message %}: {{ scan.error_message }}{% endif %}
+</div>
+{% endif %}
+
+{% if report %}
+<div class="result-tabs" id="resultTabs">
+    {% if report.subdomains %}<button class="rtab active" data-panel="subdomains">Subdomains</button>{% endif %}
+    {% if report.ports %}<button class="rtab" data-panel="ports">Ports</button>{% endif %}
+    {% if report.http_probe %}<button class="rtab" data-panel="http">HTTP</button>{% endif %}
+    {% if report.ssl_tls %}<button class="rtab" data-panel="ssl">SSL</button>{% endif %}
+    {% if report.crawl %}<button class="rtab" data-panel="crawl">Crawl</button>{% endif %}
+    {% if report.js_recon %}<button class="rtab" data-panel="js">JS</button>{% endif %}
+    {% if report.dns_recon %}<button class="rtab" data-panel="dns">DNS</button>{% endif %}
+    {% if report.headers %}<button class="rtab" data-panel="headers">Headers</button>{% endif %}
+    {% if report.tech %}<button class="rtab" data-panel="tech">Tech</button>{% endif %}
+    {% if report.wayback %}<button class="rtab" data-panel="wayback">Wayback</button>{% endif %}
+    {% if report.whois %}<button class="rtab" data-panel="whois">WHOIS</button>{% endif %}
+    {% if report.subdomain_takeover %}<button class="rtab" data-panel="takeover">Takeover</button>{% endif %}
+    {% if report.fuzzing %}<button class="rtab" data-panel="fuzzing">Fuzzing</button>{% endif %}
+    {% if report.sensitive_files %}<button class="rtab" data-panel="sensitive">Sensitive</button>{% endif %}
+    {% if report.waf %}<button class="rtab" data-panel="waf">WAF</button>{% endif %}
+    {% if report.vhosts %}<button class="rtab" data-panel="vhosts">VHosts</button>{% endif %}
+    {% if report.cloud_assets %}<button class="rtab" data-panel="cloud">Cloud</button>{% endif %}
+</div>
+
+{% if report.subdomains %}
+<div class="rpanel active" id="panel-subdomains">
+    <h3>Subdomains ({{ report.subdomains.total_found }})</h3>
+    <div class="table-wrapper"><table class="data-table"><thead><tr><th>Subdomain</th><th>IPs</th><th>Source</th></tr></thead><tbody>
+    {% for s in report.subdomains.subdomains %}
+    <tr><td>{{ s.subdomain }}</td><td>{{ s.ip_addresses|join(', ') }}</td><td>{{ s.source }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</div>
+{% endif %}
+
+{% if report.ports %}
+<div class="rpanel" id="panel-ports">
+    <h3>Open Ports ({{ report.ports.total_open }})</h3>
+    <p class="text-muted" style="margin-bottom:0.75rem">IP: {{ report.ports.ip_address }}</p>
+    <div class="table-wrapper"><table class="data-table"><thead><tr><th>Port</th><th>State</th><th>Service</th><th>Banner</th></tr></thead><tbody>
+    {% for p in report.ports.ports %}
+    <tr><td>{{ p.port }}</td><td><span class="status-badge status-completed">{{ p.state }}</span></td><td>{{ p.service }}</td><td><code>{{ p.banner[:80] }}</code></td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</div>
+{% endif %}
+
+{% if report.http_probe %}
+<div class="rpanel" id="panel-http">
+    <h3>HTTP Probe ({{ report.http_probe.total_probed }})</h3>
+    <div class="table-wrapper"><table class="data-table"><thead><tr><th>URL</th><th>Status</th><th>Time</th><th>Server</th></tr></thead><tbody>
+    {% for h in report.http_probe.results %}
+    <tr><td>{{ h.url }}</td><td>{{ h.status_code if h.status_code > 0 else 'Failed' }}</td><td>{{ "%.0f"|format(h.response_time_ms) }}ms</td><td>{{ h.server }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</div>
+{% endif %}
+
+{% if report.ssl_tls %}
+<div class="rpanel" id="panel-ssl">
+    <h3>SSL/TLS Analysis</h3>
+    {% if report.ssl_tls.certificate %}
+    {% set c = report.ssl_tls.certificate %}
+    <div class="detail-card">
+        <p><strong>Subject:</strong> {{ c.subject }}</p>
+        <p><strong>Issuer:</strong> {{ c.issuer }}</p>
+        <p><strong>Valid:</strong> {{ c.not_before }} to {{ c.not_after }} {% if c.is_expired %}<span class="status-badge status-failed">EXPIRED</span>{% endif %}</p>
+        <p><strong>Self-Signed:</strong> {{ 'Yes' if c.is_self_signed else 'No' }}</p>
+        <p><strong>SANs:</strong> {{ c.sans|join(', ') }}</p>
+    </div>
+    {% endif %}
+    <p style="margin-bottom:0.5rem"><strong>Protocols:</strong> {{ report.ssl_tls.supported_protocols|join(', ') }}</p>
+    {% if report.ssl_tls.vulnerabilities %}
+    <h4>Vulnerabilities ({{ report.ssl_tls.vulnerabilities|length }})</h4>
+    <div class="table-wrapper"><table class="data-table"><thead><tr><th>Severity</th><th>Issue</th><th>Description</th></tr></thead><tbody>
+    {% for v in report.ssl_tls.vulnerabilities %}
+    <tr><td><span class="severity-{{ v.severity }}">{{ v.severity }}</span></td><td>{{ v.name }}</td><td>{{ v.description }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if report.crawl %}
+<div class="rpanel" id="panel-crawl">
+    <h3>Web Crawler ({{ report.crawl.total_pages }} pages)</h3>
+    <div class="mini-stats">
+        <span>Internal: {{ report.crawl.all_internal_links|length }}</span>
+        <span>External: {{ report.crawl.all_external_links|length }}</span>
+        <span>Emails: {{ report.crawl.all_emails|length }}</span>
+        <span>JS Files: {{ report.crawl.all_js_files|length }}</span>
+    </div>
+    {% if report.crawl.all_emails %}
+    <h4>Emails</h4>
+    <ul class="compact-list">{% for e in report.crawl.all_emails %}<li>{{ e }}</li>{% endfor %}</ul>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if report.js_recon %}
+<div class="rpanel" id="panel-js">
+    <h3>JS Recon ({{ report.js_recon.total_files }} files)</h3>
+    {% if report.js_recon.secrets %}
+    <h4>Secrets ({{ report.js_recon.secrets|length }})</h4>
+    <div class="table-wrapper"><table class="data-table"><thead><tr><th>Type</th><th>Value</th><th>File</th></tr></thead><tbody>
+    {% for s in report.js_recon.secrets %}
+    <tr><td><span class="severity-high">{{ s.type }}</span></td><td><code>{{ s.value[:60] }}</code></td><td>{{ s.file.split('/')[-1] }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% endif %}
+    {% if report.js_recon.endpoints %}
+    <h4>Endpoints ({{ report.js_recon.endpoints|length }})</h4>
+    <div class="table-wrapper"><table class="data-table"><thead><tr><th>URL</th><th>File</th></tr></thead><tbody>
+    {% for e in report.js_recon.endpoints %}
+    <tr><td><code>{{ e.url }}</code></td><td>{{ e.file.split('/')[-1] }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if report.dns_recon %}
+<div class="rpanel" id="panel-dns">
+    <h3>DNS Records</h3>
+    <div class="table-wrapper"><table class="data-table"><thead><tr><th>Type</th><th>Name</th><th>Value</th><th>TTL</th></tr></thead><tbody>
+    {% for r in report.dns_recon.records %}
+    <tr><td>{{ r.record_type }}</td><td>{{ r.name }}</td><td>{{ r.value }}</td><td>{{ r.ttl }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% if report.dns_recon.misconfigurations %}
+    <h4>Misconfigurations</h4>
+    <ul class="warn-list">{% for m in report.dns_recon.misconfigurations %}<li>{{ m }}</li>{% endfor %}</ul>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if report.headers %}
+<div class="rpanel" id="panel-headers">
+    <h3>Security Headers (Grade: {{ report.headers.overall_grade }})</h3>
+    <div class="table-wrapper"><table class="data-table"><thead><tr><th>Header</th><th>Status</th><th>Value</th></tr></thead><tbody>
+    {% for h in report.headers.headers %}
+    <tr><td>{{ h.name }}</td><td>{{ h.grade }}</td><td><code>{{ h.value[:60] if h.value else '-' }}</code></td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</div>
+{% endif %}
+
+{% if report.tech %}
+<div class="rpanel" id="panel-tech">
+    <h3>Technology Stack</h3>
+    <div class="detail-card">
+        {% if report.tech.web_server %}<p><strong>Web Server:</strong> {{ report.tech.web_server }}</p>{% endif %}
+        {% if report.tech.cms %}<p><strong>CMS:</strong> {{ report.tech.cms }}</p>{% endif %}
+        {% if report.tech.cdn %}<p><strong>CDN:</strong> {{ report.tech.cdn }}</p>{% endif %}
+        {% if report.tech.frameworks %}<p><strong>Frameworks:</strong> {{ report.tech.frameworks|join(', ') }}</p>{% endif %}
+        {% if report.tech.programming_languages %}<p><strong>Languages:</strong> {{ report.tech.programming_languages|join(', ') }}</p>{% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% if report.wayback %}
+<div class="rpanel" id="panel-wayback">
+    <h3>Wayback ({{ report.wayback.total_urls }} URLs)</h3>
+    {% if report.wayback.interesting_files %}
+    <div class="table-wrapper"><table class="data-table"><thead><tr><th>URL</th><th>Timestamp</th><th>Status</th></tr></thead><tbody>
+    {% for f in report.wayback.interesting_files[:50] %}
+    <tr><td>{{ f.url }}</td><td>{{ f.timestamp }}</td><td>{{ f.status_code }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if report.whois %}
+<div class="rpanel" id="panel-whois">
+    <h3>WHOIS</h3>
+    <div class="detail-card">
+        <p><strong>Domain:</strong> {{ report.whois.domain_name }}</p>
+        <p><strong>Registrar:</strong> {{ report.whois.registrar }}</p>
+        <p><strong>Created:</strong> {{ report.whois.creation_date }}</p>
+        <p><strong>Expires:</strong> {{ report.whois.expiration_date }}</p>
+        <p><strong>Organization:</strong> {{ report.whois.org }}</p>
+        <p><strong>Nameservers:</strong> {{ report.whois.nameservers|join(', ') }}</p>
+    </div>
+</div>
+{% endif %}
+
+{% if report.subdomain_takeover %}
+<div class="rpanel" id="panel-takeover">
+    {% set all_candidates = (report.subdomain_takeover.vulnerable or []) + (report.subdomain_takeover.potentially_vulnerable or []) %}
+    <h3>Subdomain Takeover ({{ (report.subdomain_takeover.vulnerable or [])|length }} vulnerable, {{ report.subdomain_takeover.total_checked }} checked)</h3>
+    {% if all_candidates %}
+    <div class="table-wrapper"><table class="data-table"><thead><tr><th>Subdomain</th><th>CNAME</th><th>Service</th><th>Status</th><th>Evidence</th></tr></thead><tbody>
+    {% for c in all_candidates %}
+    <tr><td>{{ c.subdomain }}</td><td><code>{{ c.cname }}</code></td><td>{{ c.service }}</td><td><span class="severity-{{ 'high' if c.vulnerable else 'low' }}">{{ 'VULNERABLE' if c.vulnerable else 'check' }}</span></td><td>{{ c.evidence }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% else %}
+    <p style="color:var(--text-3);padding:1rem;">No takeover candidates found across {{ report.subdomain_takeover.total_checked }} subdomain(s).</p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if report.fuzzing %}
+<div class="rpanel" id="panel-fuzzing">
+    <h3>Directory Fuzzing ({{ report.fuzzing.total_found }} found)</h3>
+    {% if report.fuzzing.results %}
+    <div class="table-wrapper"><table class="data-table"><thead><tr><th>Path</th><th>Status</th><th>Size</th><th>Time</th><th>Redirect</th></tr></thead><tbody>
+    {% for r in report.fuzzing.results %}
+    <tr><td><code>{{ r.url }}</code></td><td>{{ r.status_code }}</td><td>{{ r.content_length }}</td><td>{{ "%.0f"|format(r.response_time_ms) }}ms</td><td>{{ r.redirect_url }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if report.sensitive_files %}
+<div class="rpanel" id="panel-sensitive">
+    <h3>Sensitive Files ({{ report.sensitive_files.total_found }} found)</h3>
+    {% if report.sensitive_files.files %}
+    <div class="table-wrapper"><table class="data-table"><thead><tr><th>Risk</th><th>Path</th><th>Size</th><th>Category</th><th>Description</th></tr></thead><tbody>
+    {% for f in report.sensitive_files.files %}
+    <tr><td><span class="severity-{{ 'high' if f.risk in ['critical','high'] else 'medium' if f.risk == 'medium' else 'low' }}">{{ f.risk|upper }}</span></td><td><code>{{ f.url }}</code></td><td>{{ f.content_length }}</td><td>{{ f.category }}</td><td>{{ f.description }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if report.waf %}
+<div class="rpanel" id="panel-waf">
+    <h3>WAF Detection</h3>
+    {% if report.waf.waf and report.waf.waf.detected %}
+    <div class="detail-card">
+        <h4 style="margin-top:0">{{ report.waf.waf.name }} <span class="severity-medium">{{ report.waf.waf.confidence }}</span></h4>
+        {% if report.waf.waf.evidence %}
+        <ul class="compact-list">{% for e in report.waf.waf.evidence %}<li>{{ e }}</li>{% endfor %}</ul>
+        {% endif %}
+    </div>
+    {% if report.waf.bypass_suggestions %}
+    <h4>Bypass Suggestions</h4>
+    <ul class="compact-list">{% for s in report.waf.bypass_suggestions %}<li>{{ s }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% else %}
+    <p class="text-muted">No WAF detected</p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if report.vhosts %}
+<div class="rpanel" id="panel-vhosts">
+    <h3>Virtual Hosts ({{ report.vhosts.total_found }} found)</h3>
+    <p class="text-muted" style="margin-bottom:0.75rem">IP: {{ report.vhosts.ip_address }}</p>
+    {% if report.vhosts.vhosts %}
+    <div class="table-wrapper"><table class="data-table"><thead><tr><th>Hostname</th><th>Status</th><th>Size</th><th>Title</th></tr></thead><tbody>
+    {% for v in report.vhosts.vhosts %}
+    <tr><td>{{ v.hostname }}</td><td>{{ v.status_code }}</td><td>{{ v.content_length }}</td><td>{{ v.title }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if report.cloud_assets %}
+<div class="rpanel" id="panel-cloud">
+    <h3>Cloud Assets ({{ report.cloud_assets.total_found }} found)</h3>
+    {% if report.cloud_assets.assets %}
+    <div class="table-wrapper"><table class="data-table"><thead><tr><th>Provider</th><th>Type</th><th>Name</th><th>Access</th><th>Status</th><th>Region</th></tr></thead><tbody>
+    {% for a in report.cloud_assets.assets %}
+    <tr><td>{{ a.provider }}</td><td>{{ a.asset_type }}</td><td><code>{{ a.name }}</code></td><td><span class="severity-{{ 'high' if a.public else 'low' }}">{{ 'PUBLIC' if a.public else 'private' }}</span></td><td>{{ a.status }}</td><td>{{ a.region }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endif %}{# end if report #}
+{% endblock %}
+
+{% block scripts %}
+{% if scan.status == 'running' %}
+<script>
+(function poll() {
+    fetch('{{ url_for("views.scan_status_api", scan_id=scan.id) }}')
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('scan-status').textContent = data.status;
+            document.getElementById('scan-status').className = 'status-badge status-' + data.status;
+            if (data.status === 'completed' || data.status === 'failed') {
+                location.reload();
+            } else {
+                setTimeout(poll, 3000);
+            }
+        })
+        .catch(() => setTimeout(poll, 5000));
+})();
+</script>
+{% endif %}
+{% endblock %}

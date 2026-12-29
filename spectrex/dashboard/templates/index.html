@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Spectrex — Scans{% endblock %}
+{% block content %}
+<h1>Scan Results</h1>
+{% if scans %}
+<div class="scan-grid">
+{% for s in scans %}
+<a href="/scan/{{ s.filename }}" class="scan-card">
+    <div class="scan-target">{{ s.target }}</div>
+    <div class="scan-meta">{{ s.date }} &middot; {{ s.duration }}s</div>
+    <div class="scan-modules">
+    {% for m in s.modules %}
+        <span class="tag">{{ m }}</span>
+    {% endfor %}
+    </div>
+</a>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <h2>No scans yet</h2>
+    <p>Run <code>spectrex scan example.com</code> to generate results, then refresh this page.</p>
+</div>
+{% endif %}
+{% endblock %}

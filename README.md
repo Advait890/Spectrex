@@ -1,8 +1,8 @@
-# ReconX
+# Spectrex
 
 **Enterprise VAPT Reconnaissance Platform**
 
-ReconX is an all-in-one automated reconnaissance tool built for security professionals conducting Vulnerability Assessment and Penetration Testing (VAPT). It combines 17 reconnaissance modules with a CLI interface and a full-featured web application, generating enterprise-grade reports in JSON, HTML, and PDF.
+Spectrex is an all-in-one automated reconnaissance tool built for security professionals conducting Vulnerability Assessment and Penetration Testing (VAPT). It combines 17 reconnaissance modules with a CLI interface and a full-featured web application, generating enterprise-grade reports in JSON, HTML, and PDF.
 
 Developed by **Advait Khatu**
 
@@ -63,11 +63,11 @@ go install -v github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/advaitkhatu/reconx.git
+git clone https://github.com/Advait890/Recon-X.git
 ```
 
 ```bash
-cd reconx
+cd Recon-X
 ```
 
 ### 2. Create a virtual environment
@@ -91,15 +91,15 @@ On Windows:
 pip install -e .
 ```
 
-This installs ReconX in editable mode with all dependencies. The `reconx` command becomes available in your shell.
+This installs Spectrex in editable mode with all dependencies. The `spectrex` command becomes available in your shell.
 
 ### 4. Verify installation
 
 ```bash
-reconx --version
+spectrex --version
 ```
 
-You should see: `ReconX v1.0.0 — Developed by Advait Khatu`
+You should see: `Spectrex v1.1.0 — Developed by Advait Khatu`
 
 ---
 
@@ -110,35 +110,35 @@ You should see: `ReconX v1.0.0 — Developed by Advait Khatu`
 Run a full scan with all modules:
 
 ```bash
-reconx scan example.com --report json --report html --report pdf
+spectrex scan example.com --report json --report html --report pdf
 ```
 
 Run specific modules:
 
 ```bash
-reconx scan example.com --modules subdomains,ssl,ports,headers
+spectrex scan example.com --modules subdomains,ssl,ports,headers
 ```
 
 Run individual modules:
 
 ```bash
-reconx subdomains example.com
+spectrex subdomains example.com
 ```
 
 ```bash
-reconx ports example.com --range 1-1000
+spectrex ports example.com --range 1-1000
 ```
 
 ```bash
-reconx ssl example.com
+spectrex ssl example.com
 ```
 
 ```bash
-reconx headers https://example.com
+spectrex headers https://example.com
 ```
 
 ```bash
-reconx fuzz https://example.com -w /path/to/wordlist.txt
+spectrex fuzz https://example.com -w /path/to/wordlist.txt
 ```
 
 ### Web Application
@@ -146,12 +146,12 @@ reconx fuzz https://example.com -w /path/to/wordlist.txt
 Launch the web app:
 
 ```bash
-reconx webapp --port 5000
+spectrex webapp --port 5000
 ```
 
 Open `http://localhost:5000` in your browser.
 
-**Default credentials:** `admin` / `admin` (change after first login)
+**Default credentials:** `admin` / `admin` (you will be prompted to change the password on first login)
 
 The web app provides:
 - Dashboard with scan overview
@@ -167,33 +167,33 @@ The web app provides:
 
 | Command | Description |
 |---|---|
-| `reconx scan <target>` | Full reconnaissance scan |
-| `reconx subdomains <target>` | Subdomain enumeration |
-| `reconx http-probe <target>` | HTTP status probing |
-| `reconx ports <target>` | Port scanning |
-| `reconx ssl <target>` | SSL/TLS analysis |
-| `reconx crawl <target>` | Website crawling |
-| `reconx js-recon <target>` | JavaScript analysis |
-| `reconx dns <target>` | DNS reconnaissance |
-| `reconx headers <target>` | Security header analysis |
-| `reconx tech <target>` | Technology detection |
-| `reconx wayback <target>` | Wayback Machine lookup |
-| `reconx whois <target>` | WHOIS lookup |
-| `reconx takeover <target>` | Subdomain takeover check |
-| `reconx fuzz <target>` | Directory fuzzing |
-| `reconx sensitive <target>` | Sensitive file scanning |
-| `reconx waf <target>` | WAF/CDN detection |
-| `reconx vhosts <target>` | Virtual host discovery |
-| `reconx cloud <target>` | Cloud asset discovery |
-| `reconx webapp` | Launch web application |
-| `reconx dashboard` | Launch results dashboard |
+| `spectrex scan <target>` | Full reconnaissance scan |
+| `spectrex subdomains <target>` | Subdomain enumeration |
+| `spectrex http-probe <target>` | HTTP status probing |
+| `spectrex ports <target>` | Port scanning |
+| `spectrex ssl <target>` | SSL/TLS analysis |
+| `spectrex crawl <target>` | Website crawling |
+| `spectrex js-recon <target>` | JavaScript analysis |
+| `spectrex dns <target>` | DNS reconnaissance |
+| `spectrex headers <target>` | Security header analysis |
+| `spectrex tech <target>` | Technology detection |
+| `spectrex wayback <target>` | Wayback Machine lookup |
+| `spectrex whois <target>` | WHOIS lookup |
+| `spectrex takeover <target>` | Subdomain takeover check |
+| `spectrex fuzz <target>` | Directory fuzzing |
+| `spectrex sensitive <target>` | Sensitive file scanning |
+| `spectrex waf <target>` | WAF/CDN detection |
+| `spectrex vhosts <target>` | Virtual host discovery |
+| `spectrex cloud <target>` | Cloud asset discovery |
+| `spectrex webapp` | Launch web application |
+| `spectrex dashboard` | Launch results dashboard |
 
 ### Common Options
 
 ```
 -t, --threads    Concurrent threads (default: 50)
 --timeout        Request timeout in seconds (default: 10)
--o, --output     Output directory (default: reconx_output)
+-o, --output     Output directory (default: spectrex_output)
 --report         Report format: json, html, pdf (repeatable)
 -m, --modules    Comma-separated module list (default: all)
 -w, --wordlist   Path to custom wordlist (fuzz command)
@@ -203,21 +203,21 @@ The web app provides:
 
 ## Reports
 
-ReconX generates enterprise-grade VAPT reports:
+Spectrex generates enterprise-grade VAPT reports:
 
 - **JSON** — Structured data for automation and integration
 - **HTML** — Single-page report with cover page, risk rating, executive summary, severity distribution, table of contents, and per-module findings
 - **PDF** — Print-ready report with branded cover page, severity badges, and confidentiality notice
 
-Reports are saved to the `reconx_output/` directory (CLI) or downloadable from the web app.
+Reports are saved to the `spectrex_output/` directory (CLI) or downloadable from the web app.
 
 ---
 
 ## Project Structure
 
 ```
-reconx/
-├── reconx/
+Recon-X/
+├── spectrex/
 │   ├── __init__.py              # Version and author
 │   ├── cli.py                   # CLI entry point (Click)
 │   ├── core/

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spectrex — Login</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/webapp.css') }}">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+</head>
+<body class="login-body">
+<div class="login-side">
+    <div class="login-brand">
+        <div class="login-brand-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <h1>Spectrex</h1>
+        <p>Enterprise VAPT Reconnaissance Platform</p>
+        <p class="login-dev">Developed by Advait Khatu</p>
+    </div>
+    <div class="login-features">
+        <div class="login-feature">
+            <i data-lucide="globe"></i>
+            <span>17 integrated reconnaissance modules</span>
+        </div>
+        <div class="login-feature">
+            <i data-lucide="shield-check"></i>
+            <span>Subdomain takeover &amp; WAF detection</span>
+        </div>
+        <div class="login-feature">
+            <i data-lucide="file-text"></i>
+            <span>JSON, HTML &amp; PDF report generation</span>
+        </div>
+        <div class="login-feature">
+            <i data-lucide="users"></i>
+            <span>Multi-user with role-based access control</span>
+        </div>
+    </div>
+</div>
+<div class="login-main">
+    <div class="login-card">
+        <div class="login-card-header">
+            <h2>Sign in</h2>
+            <p>Enter your credentials to continue</p>
+        </div>
+        {% if error %}
+        <div class="alert alert-error">
+            <i data-lucide="alert-circle"></i>
+            {{ error }}
+        </div>
+        {% endif %}
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <div class="input-wrap">
+                    <i data-lucide="user"></i>
+                    <input type="text" id="username" name="username" required autofocus
+                           placeholder="Enter your username">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-wrap">
+                    <i data-lucide="lock"></i>
+                    <input type="password" id="password" name="password" required
+                           placeholder="Enter your password">
+                </div>
+            </div>
+            <button type="submit" class="btn-login">
+                <i data-lucide="log-in"></i>
+                Sign In
+            </button>
+        </form>
+        <div class="login-footer-text">
+            <i data-lucide="shield"></i>
+            Authorized personnel only
+        </div>
+        <div class="login-dev-credit">Developed by Advait Khatu</div>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+    });
+</script>
+</body>
+</html>

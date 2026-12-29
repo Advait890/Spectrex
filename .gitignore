@@ -13,9 +13,9 @@ build/
 venv/
 env/
 
-# ReconX runtime data
-reconx_data/
-reconx_output/
+# Spectrex runtime data
+spectrex_data/
+spectrex_output/
 
 # IDE
 .vscode/
@@ -34,3 +34,4 @@ Thumbs.db
 # Misc
 *.log
 .env
+reconx_output/

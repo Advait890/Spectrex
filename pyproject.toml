@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "reconx"
-version = "1.0.0"
-description = "Self-contained VAPT reconnaissance tool"
+name = "spectrex"
+version = "1.1.0"
+description = "Enterprise VAPT reconnaissance and security assessment tool"
 authors = [{name = "Advait Khatu"}]
 requires-python = ">=3.10"
 dependencies = [
@@ -25,7 +25,7 @@ dependencies = [
 ]
 
 [project.scripts]
-reconx = "reconx.cli:cli"
+spectrex = "spectrex.cli:cli"
 
 [tool.setuptools.packages.find]
 where = ["."]

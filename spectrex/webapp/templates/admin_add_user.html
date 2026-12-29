@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Spectrex — Add User{% endblock %}
+{% block page_title %}Add User{% endblock %}
+
+{% block content %}
+{% if error %}
+<div class="alert alert-error"><i data-lucide="alert-circle"></i> {{ error }}</div>
+{% endif %}
+
+<div class="form-section" style="max-width:480px;">
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required
+               placeholder="Enter username"
+               value="{{ request.form.get('username', '') }}">
+    </div>
+    <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required
+               placeholder="Enter password">
+    </div>
+    <div class="form-group">
+        <label for="role">Role</label>
+        <select id="role" name="role">
+            <option value="user">Normal User</option>
+            <option value="admin">Admin</option>
+        </select>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary"><i data-lucide="user-plus"></i> Create User</button>
+        <a href="{{ url_for('admin.users') }}" class="btn">Cancel</a>
+    </div>
+</form>
+</div>
+{% endblock %}
