@@ -48,7 +48,7 @@ class _ReconPDF(FPDF):
     def header(self):
         self.set_font("Helvetica", "B", 7)
         self.set_text_color(140, 140, 140)
-        _cell(self, 0, 5, f"RECONX  |  VAPT Reconnaissance Report  |  {self.r.target}  |  CONFIDENTIAL", align="C", new_x="LMARGIN", new_y="NEXT")
+        _cell(self, 0, 5, f"SPECTREX  |  VAPT Reconnaissance Report  |  {self.r.target}  |  CONFIDENTIAL", align="C", new_x="LMARGIN", new_y="NEXT")
         self.set_draw_color(220, 38, 38)
         self.set_line_width(0.3)
         self.line(10, self.get_y() + 1, 200, self.get_y() + 1)
@@ -175,7 +175,7 @@ class _ReconPDF(FPDF):
         self.ln(35)
         self.set_font("Helvetica", "B", 9)
         self.set_text_color(220, 38, 38)
-        _cell(self, 0, 7, "RECONX", align="C", new_x="LMARGIN", new_y="NEXT")
+        _cell(self, 0, 7, "SPECTREX", align="C", new_x="LMARGIN", new_y="NEXT")
         self.ln(5)
         self.set_font("Helvetica", "B", 26)
         self.set_text_color(20, 20, 20)

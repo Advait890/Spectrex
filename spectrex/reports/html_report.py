@@ -255,7 +255,7 @@ ul.compact li::before {{ content:"\\2022"; color:var(--accent); margin-right:0.5
 <div class="cover">
   <div class="cover-brand">
     <div class="cover-logo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 8v4M12 16h.01" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
-    <span class="cover-brand-name">RECONX</span>
+    <span class="cover-brand-name">SPECTREX</span>
   </div>
   <h1>Vulnerability Assessment &amp; Penetration Testing</h1>
   <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.8rem;">Reconnaissance Report</p>
