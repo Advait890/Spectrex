@@ -217,6 +217,14 @@ class SubdomainTakeoverResult(BaseModel):
     vulnerable: list[TakeoverCandidate] = Field(default_factory=list)
     potentially_vulnerable: list[TakeoverCandidate] = Field(default_factory=list)
 
+    @property
+    def candidates(self) -> list[TakeoverCandidate]:
+        return self.vulnerable + self.potentially_vulnerable
+
+    @property
+    def total_vulnerable(self) -> int:
+        return len(self.vulnerable)
+
 
 class FuzzResult(BaseModel):
     url: str
