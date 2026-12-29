@@ -13,6 +13,9 @@ Developed by **Advait Khatu**
 ### Login Page
 ![Spectrex Login](screenshots/login.webp)
 
+### New Scan
+![Spectrex New Scan](screenshots/new-scan.webp)
+
 ### Scan Dashboard
 ![Spectrex Dashboard](screenshots/dashboard.webp)
 
