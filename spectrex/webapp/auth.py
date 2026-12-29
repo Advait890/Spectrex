@@ -109,8 +109,7 @@ def force_change_password():
         elif new_pass != confirm:
             error = "Passwords do not match"
         else:
-            change_password(db_path, session["user_id"], new_pass)
-            set_password_changed(db_path, session["user_id"])
+            change_password(db_path, session["user_id"], new_pass, mark_changed=True)
             session.pop("must_change_password", None)
             return redirect(url_for("views.dashboard"))
 

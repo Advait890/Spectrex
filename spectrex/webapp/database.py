@@ -15,7 +15,7 @@ def get_db_path(data_dir: str = "spectrex_data") -> Path:
 
 
 def get_connection(db_path: str | Path) -> sqlite3.Connection:
-    conn = sqlite3.connect(str(db_path))
+    conn = sqlite3.connect(str(db_path), timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA foreign_keys=ON")
@@ -119,12 +119,14 @@ def update_user_role(db_path, user_id: int, role: str):
     conn.close()
 
 
-def change_password(db_path, user_id: int, new_password: str):
+def change_password(db_path, user_id: int, new_password: str, mark_changed: bool = False):
     conn = get_connection(db_path)
     conn.execute(
         "UPDATE users SET password_hash = ? WHERE id = ?",
         (generate_password_hash(new_password), user_id),
     )
+    if mark_changed:
+        conn.execute("UPDATE users SET password_changed = 1 WHERE id = ?", (user_id,))
     conn.commit()
     conn.close()
 
