@@ -8,6 +8,7 @@
 {% endif %}
 
 <form method="POST" action="{{ url_for('views.new_scan') }}" class="scan-form" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-section">
         <h3><i data-lucide="crosshair"></i> Target</h3>
         <div class="form-group">

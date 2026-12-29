@@ -28,6 +28,9 @@ reconx_output/
 .DS_Store
 Thumbs.db
 
+# Secrets
+.secret_key
+
 # Misc
 *.log
 .env

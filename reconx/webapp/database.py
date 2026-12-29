@@ -31,6 +31,7 @@ def init_db(db_path: str | Path):
             password_hash TEXT NOT NULL,
             role TEXT NOT NULL DEFAULT 'user',
             is_active INTEGER NOT NULL DEFAULT 1,
+            password_changed INTEGER NOT NULL DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
         CREATE TABLE IF NOT EXISTS scans (
@@ -47,6 +48,11 @@ def init_db(db_path: str | Path):
             FOREIGN KEY (user_id) REFERENCES users(id)
         );
     """)
+    # Migrate: add password_changed column if missing
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(users)").fetchall()]
+    if "password_changed" not in cols:
+        conn.execute("ALTER TABLE users ADD COLUMN password_changed INTEGER NOT NULL DEFAULT 0")
+
     admin = conn.execute("SELECT id FROM users WHERE username = 'admin'").fetchone()
     if not admin:
         conn.execute(
@@ -119,6 +125,13 @@ def change_password(db_path, user_id: int, new_password: str):
         "UPDATE users SET password_hash = ? WHERE id = ?",
         (generate_password_hash(new_password), user_id),
     )
+    conn.commit()
+    conn.close()
+
+
+def set_password_changed(db_path, user_id: int):
+    conn = get_connection(db_path)
+    conn.execute("UPDATE users SET password_changed = 1 WHERE id = ?", (user_id,))
     conn.commit()
     conn.close()
 
