@@ -63,7 +63,7 @@ go install -v github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/reconx.git
+git clone https://github.com/advaitkhatu/reconx.git
 ```
 
 ```bash
