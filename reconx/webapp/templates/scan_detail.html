@@ -222,13 +222,16 @@
 
 {% if report.subdomain_takeover %}
 <div class="rpanel" id="panel-takeover">
-    <h3>Subdomain Takeover ({{ report.subdomain_takeover.total_vulnerable }} vulnerable)</h3>
-    {% if report.subdomain_takeover.candidates %}
+    {% set all_candidates = (report.subdomain_takeover.vulnerable or []) + (report.subdomain_takeover.potentially_vulnerable or []) %}
+    <h3>Subdomain Takeover ({{ (report.subdomain_takeover.vulnerable or [])|length }} vulnerable, {{ report.subdomain_takeover.total_checked }} checked)</h3>
+    {% if all_candidates %}
     <div class="table-wrapper"><table class="data-table"><thead><tr><th>Subdomain</th><th>CNAME</th><th>Service</th><th>Status</th><th>Evidence</th></tr></thead><tbody>
-    {% for c in report.subdomain_takeover.candidates %}
+    {% for c in all_candidates %}
     <tr><td>{{ c.subdomain }}</td><td><code>{{ c.cname }}</code></td><td>{{ c.service }}</td><td><span class="severity-{{ 'high' if c.vulnerable else 'low' }}">{{ 'VULNERABLE' if c.vulnerable else 'check' }}</span></td><td>{{ c.evidence }}</td></tr>
     {% endfor %}
     </tbody></table></div>
+    {% else %}
+    <p style="color:var(--text-3);padding:1rem;">No takeover candidates found across {{ report.subdomain_takeover.total_checked }} subdomain(s).</p>
     {% endif %}
 </div>
 {% endif %}
