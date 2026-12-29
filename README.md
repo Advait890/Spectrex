@@ -63,11 +63,11 @@ go install -v github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Advait890/Recon-X.git
+git clone https://github.com/Advait890/Spectrex.git
 ```
 
 ```bash
-cd Recon-X
+cd Spectrex
 ```
 
 ### 2. Create a virtual environment
@@ -216,7 +216,7 @@ Reports are saved to the `spectrex_output/` directory (CLI) or downloadable from
 ## Project Structure
 
 ```
-Recon-X/
+Spectrex/
 ├── spectrex/
 │   ├── __init__.py              # Version and author
 │   ├── cli.py                   # CLI entry point (Click)
