@@ -8,6 +8,16 @@ Developed by **Advait Khatu**
 
 ---
 
+## Screenshots
+
+### Login Page
+![Spectrex Login](screenshots/login.webp)
+
+### Scan Dashboard
+![Spectrex Dashboard](screenshots/dashboard.webp)
+
+---
+
 ## Features
 
 | Module | Description |
