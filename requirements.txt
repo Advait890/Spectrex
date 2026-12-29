@@ -1,0 +1,11 @@
+click>=8.1
+rich>=13.0
+httpx[http2]>=0.27
+dnspython>=2.6
+cryptography>=42.0
+beautifulsoup4>=4.12
+pydantic>=2.5
+flask>=3.0
+jinja2>=3.1
+fpdf2>=2.7
+python-whois>=0.9
